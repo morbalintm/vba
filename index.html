@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Segítsünk Vászon Bátornak — Adomány</title>
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --card:#ffffff;
+      --accent:#2463ff;
+      --accent-2:#00b578;
+      --muted:#69707a;
+      --success:#16a34a;
+      --glass: rgba(255,255,255,0.6);
+      --max-width:900px;
+      --radius:12px;
+      --shadow: 0 6px 20px rgba(20,30,60,0.08);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:linear-gradient(180deg, #eef4ff 0%, var(--bg) 100%);
+      color:#0f1724;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:32px;
+      display:flex;
+      justify-content:center;
+      font-size:16px;
+      line-height:1.4;
+    }
+    .wrap{
+      width:100%;
+      max-width:var(--max-width);
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      display:grid;
+      grid-template-columns: 1fr 380px;
+      gap:0;
+    }
+    @media (max-width:900px){
+      .wrap{grid-template-columns:1fr; padding-bottom:20px}
+    }
+    .left{
+      padding:36px;
+    }
+    .right{
+      background: linear-gradient(180deg, rgba(36,99,255,0.06), rgba(0,181,120,0.04));
+      padding:28px;
+      border-left:1px solid rgba(15,23,36,0.03);
+    }
+    h1{margin:0 0 8px;font-size:20px}
+    p.lead{margin:0 0 20px;color:var(--muted)}
+    .goal-card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.95));
+      border-radius:10px;
+      padding:18px;
+      box-shadow: 0 3px 12px rgba(12,20,40,0.04);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+    }
+    .goal-info{display:flex;flex-direction:column;}
+    .big{font-weight:700;font-size:24px}
+    .muted{color:var(--muted);font-size:14px}
+    .progress{
+      width:100%;
+      height:12px;
+      background: #e9eefb;
+      border-radius:999px;
+      overflow:hidden;
+      margin-top:12px;
+    }
+    .progress > i{
+      display:block;
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    }
+    .cta{
+      display:flex;
+      gap:12px;
+      margin-top:22px;
+    }
+    button.btn{
+      padding:12px 16px;border-radius:10px;border:0;cursor:pointer;font-weight:600;
+      box-shadow:none;
+    }
+    .btn-primary{
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      color:white;
+    }
+    .btn-ghost{
+      background:transparent;border:1px solid rgba(15,23,36,0.06);color:var(--muted)
+    }
+
+    /* small steps panel (right) */
+    .steps{
+      display:flex;flex-direction:column;gap:12px;
+    }
+    .step{
+      background:rgba(255,255,255,0.8);
+      border-radius:10px;padding:14px; display:flex;gap:12px;align-items:center;
+      box-shadow:0 2px 10px rgba(12,20,40,0.03);
+    }
+    .avatar{
+      width:56px;height:56px;border-radius:8px;background:linear-gradient(180deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px;
+      box-shadow:0 6px 16px rgba(36,99,255,0.12);
+    }
+    .meta{flex:1}
+    .meta small{display:block;color:var(--muted)}
+    .meta b{display:block;margin-top:6px}
+    .donation-form, .card-form, .thankyou{display:none}
+    .active{display:block}
+    form{margin-top:16px}
+    label{display:block;font-size:13px;margin:10px 0 6px;color:#0f1724}
+    input[type="text"], input[type="email"], input[type="number"]{
+      width:100%;padding:12px;border-radius:10px;border:1px solid rgba(15,23,36,0.08);
+      background:linear-gradient(180deg,#fff,#fbfdff);
+      font-size:15px;
+    }
+    .row{display:flex;gap:12px}
+    .row .col{flex:1}
+    .hint{font-size:13px;color:var(--muted);margin-top:6px}
+    .error{color:#d94545;font-size:13px;margin-top:8px}
+    .success{color:var(--success);font-weight:600}
+    footer{margin-top:20px;color:var(--muted);font-size:13px}
+
+    /* small visuals */
+    .small{
+      font-size:13px;color:var(--muted);
+    }
+    .center{text-align:center}
+
+    /* thankyou */
+    .emoji{font-size:48px;display:block;margin-bottom:8px}
+
+    /* tiny helper for numbers */
+    .tiny{font-size:13px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap" role="main" aria-labelledby="title">
+    <div class="left">
+      <h1 id="title">Segítsünk Vászon Bátornak</h1>
+      <p class="lead">Vászon Bátor részére speciális tolószékre gyűjtünk. A cél: <strong id="goalText">10 000 000 Ft</strong>.</p>
+
+      <div class="goal-card" aria-live="polite">
+        <div class="goal-info">
+          <div class="small">Összeg eddig</div>
+          <div class="big" id="collectedText">0 Ft</div>
+          <div class="progress" aria-hidden="false" title="Adományok előrehaladása">
+            <i id="progressBar"></i>
+          </div>
+          <div class="tiny" style="margin-top:10px">
+            <span id="percentText">0%</span> a célból • <span id="remainingText">10 000 000 Ft</span> hiányzik
+          </div>
+        </div>
+        <div style="min-width:160px;text-align:right">
+          <div style="font-size:13px;color:var(--muted)">Cél dátum: <strong>amikor szükséges</strong></div>
+          <div style="margin-top:18px">
+            <button class="btn btn-primary" id="donateBtn">Adományozok</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sections -->
+      <section id="intro" style="margin-top:20px">
+        <h2 style="font-size:16px;margin-bottom:6px">Miért van szükség rá?</h2>
+        <p class="small">Bátor speciális tolószékre szorul, amely személyre szabott, és jelenlegi költségei ~10 000 000 Ft. Minden forint számít — köszönjük, ha részese leszel!</p>
+      </section>
+
+      <!-- Donation form -->
+      <section id="donationSection" class="donation-form" aria-hidden="true">
+        <h2 style="font-size:16px;margin-bottom:6px">Adatbekérés</h2>
+        <form id="donationForm" autocomplete="on">
+          <label for="name">Név</label>
+          <input id="name" name="name" type="text" placeholder="Pl. Kovács Bátor" required />
+
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="email@pelda.hu" required />
+
+          <label for="amount">Adomány összege (Ft)</label>
+          <input id="amount" name="amount" type="number" min="100" max="100000" step="100" placeholder="5000" required />
+
+          <label for="method">Fizetési mód</label>
+          <input id="method" name="method" type="text" value="Bankkártya" readonly />
+
+          <div class="hint">Egyszerre maximum 100 000 Ft utalható.</div>
+          <div id="donationError" class="error" role="alert" style="display:none"></div>
+
+          <div style="margin-top:14px;display:flex;gap:10px">
+            <button type="button" class="btn btn-ghost" id="backToMain">Vissza</button>
+            <button type="submit" class="btn btn-primary" id="toCardBtn">Következő</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Card details form -->
+      <section id="cardSection" class="card-form" aria-hidden="true">
+        <h2 style="font-size:16px;margin-bottom:6px">Bankkártya adatok</h2>
+        <form id="cardForm" autocomplete="on">
+          <label for="cardName">Kártyabirtokos neve</label>
+          <input id="cardName" type="text" placeholder="Kártya Tulajdonos" required />
+
+          <label for="cardNumber">Kártyaszám</label>
+          <input id="cardNumber" type="text" inputmode="numeric" maxlength="19" placeholder="4242 4242 4242 4242" required />
+
+          <div class="row">
+            <div class="col">
+              <label for="exp">Lejárat (MM/YY)</label>
+              <input id="exp" type="text" maxlength="5" placeholder="08/27" required />
+            </div>
+            <div class="col">
+              <label for="cvv">CVV</label>
+              <input id="cvv" type="text" maxlength="4" inputmode="numeric" placeholder="123" required />
+            </div>
+          </div>
+
+          <div id="cardError" class="error" role="alert" style="display:none"></div>
+
+          <div style="margin-top:14px;display:flex;gap:10px">
+            <button type="button" class="btn btn-ghost" id="backToData">Vissza</button>
+            <button type="submit" class="btn btn-primary">Adományozom</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Thank you -->
+      <section id="thankSection" class="thankyou" aria-hidden="true">
+        <div class="center" style="padding:24px 0">
+          <div class="emoji">💙</div>
+          <h2>Köszönjük a támogatást!</h2>
+          <p class="small">Az adományod sikeresen beérkezett — nagy lépést tettél Bátor segítéséért.</p>
+          <div style="margin-top:16px" id="thanksSummary"></div>
+          <div style="margin-top:18px">
+            <button id="backHome" class="btn btn-primary">Vissza a főoldalra</button>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div class="small">Köszönjük, hogy részt veszel a gyűjtésben!</div>
+      </footer>
+    </div>
+
+    <aside class="right">
+      <div class="steps">
+        <div class="step">
+          <div class="avatar">VB</div>
+          <div class="meta">
+            <small>Részletek</small>
+            <b>Vászon Bátor</b>
+            <div class="tiny">Szükséges: speciális tolószék</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div style="width:56px;text-align:center">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2v7" stroke="#2463ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M6 10h12" stroke="#00b578" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="7.5" cy="17.5" r="2.5" stroke="#2463ff" stroke-width="1.2" fill="none"/>
+              <circle cx="16.5" cy="17.5" r="2.5" stroke="#00b578" stroke-width="1.2" fill="none"/>
+            </svg>
+          </div>
+          <div class="meta">
+            <small>Hogyan segíthetsz</small>
+            <b>Adományozz online bankkártyával</b>
+            <div class="tiny">Gyors, egyszerű és biztonságos</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div style="width:56px;text-align:center">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="6" width="18" height="12" rx="2" stroke="#94a3b8" stroke-width="1.2"></rect>
+              <path d="M7 10h.01" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="meta">
+            <small>Átláthatóság</small>
+            <b>Nyomon követhető összeg</b>
+            <div class="tiny">Az összeg frissül és megjelenik a progress baron</div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+(function(){
+  const GOAL = 10000000; // 10 000 000 Ft
+  const MAX_SINGLE = 100000; // maximum per single donation
+
+  // === Firebase setup ===
+  const firebaseConfig = {
+    apiKey: "AIzaSyBo5algjQx2qGxuwFC7e5yi8v6OHcDV9QM",
+    authDomain: "batorado-ea19a.firebaseapp.com",
+    databaseURL: "https://batorado-ea19a-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "batorado-ea19a",
+    storageBucket: "batorado-ea19a.firebasestorage.app",
+    messagingSenderId: "10302629483",
+    appId: "1:10302629483:web:6e4d325b3a297818efb32e",
+    measurementId: "G-DP9VC8N5L1"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  // Elements
+  const collectedText = document.getElementById('collectedText');
+  const progressBar = document.getElementById('progressBar');
+  const percentText = document.getElementById('percentText');
+  const remainingText = document.getElementById('remainingText');
+  const donateBtn = document.getElementById('donateBtn');
+
+  const donationSection = document.getElementById('donationSection');
+  const donationForm = document.getElementById('donationForm');
+  const donationError = document.getElementById('donationError');
+  const backToMain = document.getElementById('backToMain');
+
+  const cardSection = document.getElementById('cardSection');
+  const cardForm = document.getElementById('cardForm');
+  const cardError = document.getElementById('cardError');
+  const backToData = document.getElementById('backToData');
+
+  const thankSection = document.getElementById('thankSection');
+  const thanksSummary = document.getElementById('thanksSummary');
+  const backHome = document.getElementById('backHome');
+
+  // inputs (data)
+  const nameInput = document.getElementById('name');
+  const emailInput = document.getElementById('email');
+  const amountInput = document.getElementById('amount');
+
+  // card inputs
+  const cardName = document.getElementById('cardName');
+  const cardNumber = document.getElementById('cardNumber');
+  const exp = document.getElementById('exp');
+  const cvv = document.getElementById('cvv');
+
+  // helper: format number Hungarian style
+  function fmt(n){
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Ft';
+  }
+
+  // Firebase get/set
+  function getDonated(callback){
+    db.ref('donated').once('value').then(snapshot=>{
+      const val = snapshot.val() || 0;
+      callback(val);
+    });
+  }
+
+  function setDonated(amount, callback){
+    db.ref('donated').set(amount).then(()=>{
+      if(callback) callback();
+    });
+  }
+
+  function updateUI(){
+    getDonated(function(donated){
+      collectedText.textContent = fmt(donated);
+      const pct = Math.min(100, (donated/GOAL)*100);
+      progressBar.style.width = pct + '%';
+      percentText.textContent = pct.toFixed(2).replace('.', ',') + '%';
+      const rem = Math.max(0, GOAL - donated);
+      remainingText.textContent = fmt(rem);
+    });
+  }
+
+  // initial
+  updateUI();
+
+  // show donation form
+  donateBtn.addEventListener('click', ()=>{
+    donationSection.classList.add('active');
+    donationSection.setAttribute('aria-hidden','false');
+    document.getElementById('intro').style.display='none';
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  backToMain.addEventListener('click', ()=>{
+    donationSection.classList.remove('active');
+    donationSection.setAttribute('aria-hidden','true');
+    document.getElementById('intro').style.display='block';
+  });
+
+  // Validate donation data
+  function validateDonationData(){
+    donationError.style.display='none';
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    const amount = Number(amountInput.value);
+    if(!name) { showDonationError('Kérjük add meg a nevet.'); return false; }
+    if(!email || !/^\S+@\S+\.\S+$/.test(email)){ showDonationError('Kérjük add meg a helyes email címet.'); return false; }
+    if(!amount || amount < 100){ showDonationError('Az adomány összege legalább 100 Ft kell legyen.'); return false; }
+    if(amount > MAX_SINGLE){ showDonationError('Egyszerre maximum 100 000 Ft utalható. Kérjük oszd fel több részre vagy lépj kapcsolatba a szervezővel.'); return false; }
+    return true;
+  }
+  function showDonationError(msg){
+    donationError.textContent = msg;
+    donationError.style.display = 'block';
+  }
+
+  donationForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!validateDonationData()) return;
+    // proceed to card form
+    donationSection.classList.remove('active');
+    donationSection.setAttribute('aria-hidden','true');
+    cardSection.classList.add('active');
+    cardSection.setAttribute('aria-hidden','false');
+    cardName.value = nameInput.value.trim();
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  backToData.addEventListener('click', ()=>{
+    cardSection.classList.remove('active');
+    cardSection.setAttribute('aria-hidden','true');
+    donationSection.classList.add('active');
+    donationSection.setAttribute('aria-hidden','false');
+  });
+
+  cardNumber.addEventListener('input', function(){
+    let v = this.value.replace(/\D/g,'').slice(0,19);
+    const groups = v.match(/.{1,4}/g);
+    this.value = groups ? groups.join(' ') : v;
+  });
+  exp.addEventListener('input', function(){
+    let v = this.value.replace(/\D/g,'').slice(0,4);
+    if(v.length > 2) v = v.slice(0,2) + '/' + v.slice(2);
+    this.value = v;
+  });
+  cvv.addEventListener('input', function(){
+    this.value = this.value.replace(/\D/g,'').slice(0,4);
+  });
+
+  function validateCard(){
+    cardError.style.display='none';
+    const name = cardName.value.trim();
+    const number = cardNumber.value.replace(/\s+/g,'');
+    const e = exp.value.trim();
+    const c = cvv.value.trim();
+    if(!name) { showCardError('Add meg a kártyabirtokos nevét.'); return false; }
+    if(!/^\d{13,19}$/.test(number)) { showCardError('Kérjük add meg a kártyaszámot (13–19 számjegy).'); return false; }
+    if(!/^\d{2}\/\d{2}$/.test(e)) { showCardError('Lejárat formátuma MM/YY.'); return false; }
+    const [mm,yy] = e.split('/').map(s=>parseInt(s,10));
+    if(mm<1 || mm>12) { showCardError('Érvénytelen lejárati hónap.'); return false; }
+    const now = new Date();
+    const fullYear = 2000 + yy;
+    const expDate = new Date(fullYear, mm, 1);
+    if(expDate < new Date(now.getFullYear(), now.getMonth(), 1)) {
+      showCardError('A kártya lejárta lejárt.');
+      return false;
+    }
+    if(!/^\d{3,4}$/.test(c)) { showCardError('Kérjük add meg a CVV kódot.'); return false; }
+    return true;
+  }
+  function showCardError(msg){
+    cardError.textContent = msg;
+    cardError.style.display = 'block';
+  }
+
+  cardForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!validateCard()) return;
+
+    const amount = Number(amountInput.value) || 0;
+    if(amount <= 0){ showCardError('Érvénytelen adomány összeg.'); return; }
+    if(amount > MAX_SINGLE){ showCardError('Egyszerre maximum 100 000 Ft utalható.'); return; }
+
+    const submitBtn = cardForm.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Feldolgozás...';
+
+    setTimeout(()=>{
+      getDonated(function(prev){
+        const newTotal = prev + amount;
+        setDonated(newTotal, function(){
+          updateUI();
+
+          cardSection.classList.remove('active');
+          cardSection.setAttribute('aria-hidden','true');
+          thankSection.classList.add('active');
+          thankSection.setAttribute('aria-hidden','false');
+
+          thanksSummary.innerHTML = `
+            <div class="small">Köszönjük, <strong>${escapeHtml(nameInput.value)}</strong>!</div>
+            <div style="margin-top:10px"><b>Adomány összege:</b> ${fmt(amount)}</div>
+            <div style="margin-top:6px"><b>Összefoglaló:</b> Most összesen <b>${fmt(newTotal)}</b> gyűlt össze a ${fmt(GOAL)} célból.</div>
+          `;
+
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Adományozom';
+          window.scrollTo({top:0,behavior:'smooth'});
+        });
+      });
+    }, 1100);
+  });
+
+  backHome.addEventListener('click', ()=>{
+    thankSection.classList.remove('active');
+    thankSection.setAttribute('aria-hidden','true');
+    document.getElementById('intro').style.display='block';
+    updateUI();
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  function escapeHtml(s){
+    if(!s) return '';
+    return s.replace(/[&<>'"]/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c];
+    });
+  }
+
+  window._donationApp = { updateUI };
+
+  donateBtn.addEventListener('keyup', (e)=>{ if(e.key === 'Enter') donateBtn.click(); });
+
+})();
+</script>
+</body>
+</html>
